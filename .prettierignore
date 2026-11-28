@@ -4,3 +4,10 @@ package-lock.json
 .claude
 skills-lock.json
 netlify.toml
+.agents
+video/production
+video/assets
+video/v2/production
+video/v2/assets
+video/v4/production
+video/v4/assets
