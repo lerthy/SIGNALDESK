@@ -6,7 +6,8 @@ services:
     runtime: node
     plan: free
     branch: main
-    buildCommand: npm ci && npm run build -w @signaldesk/api
+    # NODE_ENV=production makes npm skip devDependencies, but the build needs typescript and @types/node.
+    buildCommand: npm ci --include=dev && npm run build -w @signaldesk/api
     startCommand: npm start -w @signaldesk/api
     healthCheckPath: /api/health
     envVars:
