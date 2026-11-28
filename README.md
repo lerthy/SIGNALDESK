@@ -6,8 +6,8 @@ Search public-style discussions, see **why** each one matched, generate a reply 
 
 > **Nothing is ever sent.** SignalDesk has no send endpoint. A person reads every draft and decides what to do with it elsewhere.
 
-- Live app: _add Netlify URL after deployment_
-- API health: _add Render URL_`/api/health`
+- Live app: https://signaldeskdemo.netlify.app
+- API health: https://signaldesk-api-fxco.onrender.com/api/health
 - Demo video: _add link_
 
 ## What it does

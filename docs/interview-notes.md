@@ -35,6 +35,8 @@ SignalDesk helps an insurance-education team find public discussions where a hel
 
 **Prompt injection?** Discussion text is delimited and the delimiter stripped, the output is schema-validated, and the output is only ever text a human reviews. Not a full defence, and I say so.
 
+**You deployed on a free tier. What went wrong and what did you do?** Two things. The Render build failed because `NODE_ENV=production` made `npm ci` skip the TypeScript dev dependencies, which I fixed with `--include=dev`. And the free API sleeps after about 15 minutes with a 50 s cold start, so I added an UptimeRobot monitor on `/api/health` every 5 minutes. It also emails me on failure. I can name the limits: it's a workaround, and the check doesn't prove the database is reachable.
+
 **DevOps angle.** CI with lint, format, test, build and audit on every PR; least-privilege workflow permissions; secrets only in Render; health check; `trust proxy` for correct rate limiting behind Render.
 
 ## Known limits (say these before they are found)

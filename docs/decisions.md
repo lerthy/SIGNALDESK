@@ -54,4 +54,6 @@ Because live posts are not stored, generate and save take the post **text** from
 
 **Feature branches → `dev` → `main`, merge commits.** CI (lint, Prettier, tests, build, `npm audit`) must pass before a merge. The owner runs git; the AI assistant never commits.
 
+**UptimeRobot pings `/api/health` every 5 minutes.** Render's free plan sleeps the API after about 15 idle minutes, and the 50 s cold start made the app look broken to a first-time visitor. A free external monitor keeps it warm and emails on failure. _Rejected:_ a paid instance (cost for a demo) and a self-hosted Uptime Kuma (one more thing to run and keep alive). _Cost:_ a workaround, and a shallow check that does not test the database. Details in [deployment.md](deployment.md#keeping-the-free-api-awake).
+
 **Rate limits and a 50 kb body limit** protect a public demo API and the Groq quota.
