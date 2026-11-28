@@ -1,0 +1,8 @@
+# Netlify reads this on every deploy, so the build settings live in git, not in the dashboard.
+# Set VITE_API_BASE_URL (the Render URL) in the Netlify dashboard: it is a per-environment value.
+[build]
+  command = "npm ci && npm run build -w @signaldesk/web"
+  publish = "apps/web/dist"
+
+[build.environment]
+  NODE_VERSION = "22"

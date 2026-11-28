@@ -1,0 +1,26 @@
+# Render Blueprint: New > Blueprint > pick this repo. Secrets are entered in the dashboard (sync: false),
+# so no key is ever in git.
+services:
+  - type: web
+    name: signaldesk-api
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci && npm run build -w @signaldesk/api
+    startCommand: npm start -w @signaldesk/api
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: FRONTEND_ORIGIN
+        sync: false
