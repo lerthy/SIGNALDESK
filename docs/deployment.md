@@ -17,14 +17,14 @@ Already created. In the SQL editor, confirm both migrations in `supabase/migrati
 
 Create a **Web Service** from the GitHub repo.
 
-| Setting        | Value                                        |
-| -------------- | -------------------------------------------- |
-| Branch         | `main`                                       |
-| Root directory | _(repo root, so workspaces install)_         |
-| Build command  | `npm ci && npm run build -w @signaldesk/api` |
-| Start command  | `npm start -w @signaldesk/api`               |
-| Health check   | `/api/health`                                |
-| Node version   | `22` (env var `NODE_VERSION=22`)             |
+| Setting        | Value                                                      |
+| -------------- | ---------------------------------------------------------- |
+| Branch         | `main`                                                     |
+| Root directory | _(repo root, so workspaces install)_                       |
+| Build command  | `npm ci --include=dev && npm run build -w @signaldesk/api` |
+| Start command  | `npm start -w @signaldesk/api`                             |
+| Health check   | `/api/health`                                              |
+| Node version   | `22` (env var `NODE_VERSION=22`)                           |
 
 Environment variables (set in the Render dashboard, never in git):
 
