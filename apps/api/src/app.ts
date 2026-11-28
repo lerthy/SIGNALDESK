@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import type { Env } from './config/env.js';
 import { errorHandler } from './middleware/errors.js';
 import { createRateLimiter } from './middleware/rateLimit.js';
+import type { LiveSearch } from './providers/bluesky/bluesky.provider.js';
 import type { DiscussionRepository } from './repositories/discussions.repository.js';
 import type { DraftRepository } from './repositories/drafts.repository.js';
 import { discussionsRouter } from './routes/discussions.js';
@@ -20,9 +21,11 @@ export interface AppDeps {
   drafts: DraftRepository;
   /** Null means no API key is configured: drafts come from the template fallback. */
   ai: AiProvider | null;
+  /** Null means no Bluesky login is configured: only demo data is searchable. */
+  live?: LiveSearch | null;
 }
 
-export function createApp({ env, discussions, drafts, ai }: AppDeps) {
+export function createApp({ env, discussions, drafts, ai, live = null }: AppDeps) {
   const app = express();
   // Render puts one proxy in front of us; without this every client looks like the proxy's IP to the rate limiter.
   app.set('trust proxy', 1);
@@ -34,7 +37,7 @@ export function createApp({ env, discussions, drafts, ai }: AppDeps) {
   app.use('/api', createRateLimiter(GLOBAL_LIMIT_PER_MINUTE));
 
   app.use('/api/health', healthRouter);
-  app.use('/api/discussions', discussionsRouter(discussions));
+  app.use('/api/discussions', discussionsRouter(discussions, live));
   app.use('/api/drafts', draftsRouter({ discussions, drafts, ai }));
   app.use('/api/stats', statsRouter({ discussions, drafts, aiEnabled: ai !== null }));
 

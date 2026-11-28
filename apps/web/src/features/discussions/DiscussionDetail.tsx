@@ -72,7 +72,14 @@ export function DiscussionDetail({ discussion, onBack }: DiscussionDetailProps) 
         </p>
         {discussion.draftEligible ? (
           // Keyed so switching discussions never carries a half-edited reply over to another one.
-          <DraftEditor key={discussion.id} discussionId={discussion.id} />
+          <DraftEditor
+            key={discussion.id}
+            target={
+              discussion.isSynthetic
+                ? { discussionId: discussion.id }
+                : { content: discussion.content }
+            }
+          />
         ) : (
           <p className="mt-1.5 text-sm text-muted">{discussion.ineligibleReason}</p>
         )}

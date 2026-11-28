@@ -244,3 +244,44 @@ describe('GET /api/stats', () => {
     expect(res.body.data.aiProvider).toBe('groq');
   });
 });
+
+describe('live posts (never stored)', () => {
+  const live = { content: 'How do policy exclusions work?' };
+  const fields = { draftText: 'A helpful reply.', tone: 'friendly', aiProvider: 'template' };
+
+  it('generates for a live post from its text', async () => {
+    const res = await request(appWith())
+      .post('/api/drafts/generate')
+      .send({ ...live, tone: 'friendly' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.aiProvider).toBe('template');
+  });
+
+  it('blocks a sensitive live post when generating and when saving', async () => {
+    const content = 'My husband passed away and I cannot afford the premiums.';
+    const generated = await request(appWith())
+      .post('/api/drafts/generate')
+      .send({ content, tone: 'friendly' });
+    expect(generated.status).toBe(422);
+
+    const saved = await request(appWith())
+      .post('/api/drafts')
+      .send({ ...fields, content });
+    expect(saved.status).toBe(422);
+  });
+
+  it('saves a live-post draft without a discussion and without keeping the post text', async () => {
+    const res = await request(appWith())
+      .post('/api/drafts')
+      .send({ ...fields, ...live });
+    expect(res.status).toBe(201);
+    expect(res.body.data.discussionId).toBeNull();
+    expect(res.body.data.discussion).toBeNull();
+    expect(JSON.stringify(res.body)).not.toContain(live.content);
+  });
+
+  it('needs either a discussionId or the post text', async () => {
+    const res = await request(appWith()).post('/api/drafts/generate').send({ tone: 'friendly' });
+    expect(res.status).toBe(400);
+  });
+});

@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fail, jsonBody, mockApi, ok } from '../../test/mockApi';
-import type { DraftSuggestion } from '../../types/draft';
+import type { DraftSuggestion, DraftTarget } from '../../types/draft';
 import { DraftEditor } from './DraftEditor';
 
 const template: DraftSuggestion = {
@@ -23,13 +23,16 @@ const savedDraft = { id: 'draft-1' };
 
 afterEach(() => vi.unstubAllGlobals());
 
-function setup(suggestion: DraftSuggestion = template) {
+function setup(
+  suggestion: DraftSuggestion = template,
+  target: DraftTarget = { discussionId: 'd1' },
+) {
   const fetchMock = mockApi((url, init) => {
     if (url.endsWith('/api/drafts/generate')) return ok(suggestion);
     if (url.endsWith('/api/drafts') && init.method === 'POST') return ok(savedDraft);
     return ok(savedDraft);
   });
-  render(<DraftEditor discussionId="d1" />);
+  render(<DraftEditor target={target} />);
   return { fetchMock, user: userEvent.setup() };
 }
 
@@ -50,6 +53,21 @@ describe('DraftEditor', () => {
       discussionId: 'd1',
       tone: 'empathetic',
     });
+  });
+
+  it('sends the post text, not an id, for a live post, on both generate and save', async () => {
+    const { fetchMock, user } = setup(template, { content: 'A live post about deductibles' });
+    await user.click(screen.getByRole('button', { name: 'Generate suggestion' }));
+    await user.click(await screen.findByRole('button', { name: 'Save draft' }));
+    await screen.findByRole('status');
+
+    const [generate, save] = callsTo(fetchMock, 'POST');
+    expect(jsonBody(generate?.[1])).toEqual({
+      content: 'A live post about deductibles',
+      tone: 'friendly',
+    });
+    expect(jsonBody(save?.[1])).toMatchObject({ content: 'A live post about deductibles' });
+    expect(jsonBody(save?.[1])).not.toHaveProperty('discussionId');
   });
 
   it('identifies the AI provider and shows any warning', async () => {
@@ -130,7 +148,7 @@ describe('DraftEditor', () => {
   it('shows the API error when generating fails, and can try again', async () => {
     let attempt = 0;
     mockApi(() => (++attempt === 1 ? fail(429, 'Too many requests, slow down.') : ok(template)));
-    render(<DraftEditor discussionId="d1" />);
+    render(<DraftEditor target={{ discussionId: 'd1' }} />);
     const user = userEvent.setup();
 
     await user.click(screen.getByRole('button', { name: 'Generate suggestion' }));
@@ -142,7 +160,7 @@ describe('DraftEditor', () => {
   it('keeps the edited text on screen when Regenerate fails', async () => {
     let attempt = 0;
     mockApi(() => (++attempt === 1 ? ok(template) : fail(429, 'Too many requests, slow down.')));
-    render(<DraftEditor discussionId="d1" />);
+    render(<DraftEditor target={{ discussionId: 'd1' }} />);
     const user = userEvent.setup();
 
     await user.click(screen.getByRole('button', { name: 'Generate suggestion' }));
@@ -166,7 +184,7 @@ describe('DraftEditor', () => {
           ? fail(500, 'Something went wrong')
           : ok(savedDraft),
     );
-    render(<DraftEditor discussionId="d1" />);
+    render(<DraftEditor target={{ discussionId: 'd1' }} />);
     const user = userEvent.setup();
 
     await user.click(screen.getByRole('button', { name: 'Generate suggestion' }));

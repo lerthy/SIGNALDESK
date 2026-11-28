@@ -48,10 +48,10 @@ describe('GET /api/discussions', () => {
     expect(res.status).toBe(400);
   });
 
-  it('reports Bluesky as unavailable instead of faking results', async () => {
+  it('reports Bluesky as unavailable instead of faking results when no login is configured', async () => {
     const res = await request(app).get('/api/discussions?query=term&source=bluesky');
     expect(res.status).toBe(503);
-    expect(res.body.error.message).toMatch(/not available/);
+    expect(res.body.error.message).toMatch(/not configured/);
   });
 
   it('hides database error details behind a generic 500', async () => {
@@ -64,5 +64,47 @@ describe('GET /api/discussions', () => {
     const res = await request(failing).get('/api/discussions?query=term');
     expect(res.status).toBe(500);
     expect(JSON.stringify(res.body)).not.toContain('secret-host');
+  });
+});
+
+describe('GET /api/discussions?source=bluesky', () => {
+  const livePost: Discussion = {
+    id: 'at://did:plc:x/app.bsky.feed.post/abc',
+    source: 'Bluesky',
+    content: 'Anyone understand term life exclusions?',
+    tags: [],
+    publishedAt: '2026-11-01T10:00:00Z',
+    isSynthetic: false,
+    url: 'https://bsky.app/profile/someone.bsky.social/post/abc',
+  };
+  const liveApp = (search: () => Promise<Discussion[]>) =>
+    createApp({
+      env: { FRONTEND_ORIGIN: TEST_ORIGIN },
+      discussions: fakeDiscussions([sample]),
+      drafts: fakeDrafts(),
+      ai: null,
+      live: { search },
+    });
+
+  it('returns live posts as non-synthetic results with the same match explanation', async () => {
+    const res = await request(liveApp(async () => [livePost])).get(
+      '/api/discussions?query=exclusions&source=bluesky',
+    );
+    expect(res.status).toBe(200);
+    expect(res.body.data).toHaveLength(1);
+    expect(res.body.data[0]).toMatchObject({
+      source: 'Bluesky',
+      isSynthetic: false,
+      draftEligible: true,
+    });
+    expect(res.body.data[0].matchExplanation).toMatch(/exclusions/);
+  });
+
+  it('marks a sensitive live post as not draftable', async () => {
+    const sensitivePost = { ...livePost, content: 'My husband passed away, term life help?' };
+    const res = await request(liveApp(async () => [sensitivePost])).get(
+      '/api/discussions?query=term&source=bluesky',
+    );
+    expect(res.body.data[0].draftEligible).toBe(false);
   });
 });
