@@ -1,0 +1,82 @@
+# Deployment
+
+Status: **not deployed yet.** This is the plan. Fill in the URLs and tick each check only after you have run it.
+
+```
+Netlify (web)  ──►  Render (api)  ──►  Supabase (db)
+                         └──────────►  Groq
+```
+
+Deploy the API first, because the web build needs its URL, and the API needs the web URL for CORS.
+
+## 1. Database (Supabase)
+
+Already created. In the SQL editor, confirm both migrations in `supabase/migrations/` and `supabase/seed.sql` have been run. Check: `GET /api/stats` later reports `discussions: 18`.
+
+## 2. API on Render
+
+Create a **Web Service** from the GitHub repo.
+
+| Setting        | Value                                        |
+| -------------- | -------------------------------------------- |
+| Branch         | `main`                                       |
+| Root directory | _(repo root, so workspaces install)_         |
+| Build command  | `npm ci && npm run build -w @signaldesk/api` |
+| Start command  | `npm start -w @signaldesk/api`               |
+| Health check   | `/api/health`                                |
+| Node version   | `22` (env var `NODE_VERSION=22`)             |
+
+Environment variables (set in the Render dashboard, never in git):
+
+| Variable              | Value                                                 |
+| --------------------- | ----------------------------------------------------- |
+| `SUPABASE_URL`        | the project URL                                       |
+| `SUPABASE_SECRET_KEY` | the secret key (not the publishable key)              |
+| `GROQ_API_KEY`        | optional; empty means template fallback               |
+| `GROQ_MODEL`          | required if the key is set, e.g. `openai/gpt-oss-20b` |
+| `FRONTEND_ORIGIN`     | the Netlify URL, no trailing slash                    |
+| `NODE_ENV`            | `production`                                          |
+
+Render sets `PORT` itself. Confirm `server.ts` listens on `process.env.PORT` and on `0.0.0.0` before the first deploy.
+
+The free plan sleeps after inactivity, so the first request can take about a minute. Open `/api/health` a few minutes before the demo.
+
+## 3. Web on Netlify
+
+| Setting           | Value                                                   |
+| ----------------- | ------------------------------------------------------- |
+| Base directory    | _(repo root)_                                           |
+| Build command     | `npm ci && npm run build -w @signaldesk/web`            |
+| Publish directory | `apps/web/dist`                                         |
+| Env var           | `VITE_API_BASE_URL` = the Render URL, no trailing slash |
+
+`VITE_*` values are embedded in the public JavaScript. Put only the API URL there.
+
+## 4. Connect them
+
+After both exist, set `FRONTEND_ORIGIN` on Render to the exact Netlify origin and redeploy the API. A mismatch shows as a CORS error in the browser console.
+
+## 5. Verify on the live URLs
+
+Tick only what you ran:
+
+- [ ] `GET <render>/api/health` returns `{"data":{"status":"ok"},"error":null}`
+- [ ] `GET <render>/api/stats` shows `discussions: 18`
+- [ ] The Netlify site loads and search for `term life` returns results
+- [ ] A sensitive discussion shows as blocked
+- [ ] Generate returns a reply, and `aiProvider` is `groq` (or `template` with no key)
+- [ ] Save, mark reviewed, edit (status returns to draft), delete
+- [ ] The browser console has no CORS errors
+- [ ] The Postman collection passes against the Render URL: `npx newman run docs/postman/SignalDesk.postman_collection.json --env-var baseUrl=<render>`
+- [ ] No key or secret appears in the page source or the network responses
+
+## Troubleshooting
+
+| Symptom                               | Likely cause                                                                             |
+| ------------------------------------- | ---------------------------------------------------------------------------------------- |
+| CORS error in the browser             | `FRONTEND_ORIGIN` differs from the Netlify origin (check `https`, no trailing slash)     |
+| Every request is 429 from one client  | `trust proxy` missing; it is set to 1 in `app.ts`                                        |
+| Page loads but requests hit localhost | `VITE_API_BASE_URL` was not set at build time; set it and rebuild                        |
+| API fails to boot                     | A required env var is missing; the Zod env check names it in the log                     |
+| `aiProvider` is always `template`     | `GROQ_API_KEY` or `GROQ_MODEL` unset, or Groq failed                                     |
+| Netlify page 404 on refresh           | The app has no client-side routes, so this should not occur; check the publish directory |

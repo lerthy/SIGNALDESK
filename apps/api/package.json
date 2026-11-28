@@ -10,9 +10,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
+    "groq-sdk": "^1.6.0",
     "helmet": "^8.3.0",
     "zod": "^4.6.7"
   },
