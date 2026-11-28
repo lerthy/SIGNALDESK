@@ -1,6 +1,6 @@
 # Deployment
 
-Status: **not deployed yet.** This is the plan. Fill in the URLs and tick each check only after you have run it.
+Status: **deployed.** Web: https://signaldeskdemo.netlify.app. API: https://signaldesk-api-fxco.onrender.com. A check is ticked only after it was run; unticked ones are still open.
 
 ```
 Netlify (web)  ──►  Render (api)  ──►  Supabase (db)
@@ -62,15 +62,15 @@ After both exist, set `FRONTEND_ORIGIN` on Render to the exact Netlify origin an
 
 Tick only what you ran:
 
-- [ ] `GET <render>/api/health` returns `{"data":{"status":"ok"},"error":null}`
-- [ ] `GET <render>/api/stats` shows `discussions: 18`
+- [x] `GET <render>/api/health` returns `{"data":{"status":"ok"},"error":null}`
+- [x] `GET <render>/api/stats` shows `discussions: 18`
 - [ ] The Netlify site loads and search for `term life` returns results
 - [ ] A sensitive discussion shows as blocked
 - [ ] Generate returns a reply, and `aiProvider` is `groq` (or `template` with no key)
 - [ ] Save, mark reviewed, edit (status returns to draft), delete
 - [ ] The browser console has no CORS errors
-- [ ] The Postman collection passes against the Render URL: `npx newman run docs/postman/SignalDesk.postman_collection.json --env-var baseUrl=<render>`
-- [ ] No key or secret appears in the page source or the network responses
+- [x] The Postman collection passes against the Render URL: `npx newman run docs/postman/SignalDesk.postman_collection.json --env-var baseUrl=<render>`
+- [x] No key or secret appears in the page source or the network responses
 
 ## Troubleshooting
 
