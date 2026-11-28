@@ -39,7 +39,7 @@ SignalDesk helps an insurance-education team find public discussions where a hel
 
 ## Known limits (say these before they are found)
 
-- **Bluesky is not available.** Unauthenticated search returns 403.
+- **Bluesky needs a login.** Anonymous search returns 403, so it uses one shared app password and one cached session; without it the app is demo-only.
 - **Sensitivity is keyword-based.** It over-blocks and misses paraphrases.
 - **Friendly and empathetic tones are similar** with `gpt-oss-20b`.
 - **No authentication.** One shared workspace. Fine for a demo, not for production.

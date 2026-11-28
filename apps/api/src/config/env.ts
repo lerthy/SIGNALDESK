@@ -13,10 +13,17 @@ const envSchema = z
     // Without an API key the app falls back to deterministic templates.
     GROQ_API_KEY: optionalString,
     GROQ_MODEL: optionalString,
+    // Live Bluesky search needs a login (the public endpoint returns 403). Use an app password, never the account password.
+    BLUESKY_IDENTIFIER: optionalString,
+    BLUESKY_APP_PASSWORD: optionalString,
   })
   .refine((env) => !env.GROQ_API_KEY || env.GROQ_MODEL, {
     path: ['GROQ_MODEL'],
     message: 'GROQ_MODEL is required when GROQ_API_KEY is set',
+  })
+  .refine((env) => Boolean(env.BLUESKY_IDENTIFIER) === Boolean(env.BLUESKY_APP_PASSWORD), {
+    path: ['BLUESKY_APP_PASSWORD'],
+    message: 'Set BLUESKY_IDENTIFIER and BLUESKY_APP_PASSWORD together, or neither',
   });
 
 export type Env = z.infer<typeof envSchema>;

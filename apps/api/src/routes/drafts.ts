@@ -10,7 +10,7 @@ import {
   idParamSchema,
   updateDraftSchema,
 } from '../schemas/draft.schema.js';
-import { assertDraftEligible, generateDraft } from '../services/draft.service.js';
+import { assertDraftEligible, generateDraft, type DraftSource } from '../services/draft.service.js';
 import type { AiProvider } from '../types/draft.js';
 
 // The demo has no login, so drafts get a tighter limit than the rest of the API to slow down abuse.
@@ -27,15 +27,22 @@ interface DraftsRouterDeps {
 // Nothing here sends anything anywhere: drafts are only stored for a person to review.
 export function draftsRouter({ discussions, drafts, ai }: DraftsRouterDeps) {
   const router = Router();
+
+  async function loadSource(
+    body: { discussionId: string } | { content: string },
+  ): Promise<DraftSource> {
+    if ('content' in body) return { content: body.content, tags: [] };
+    const discussion = await discussions.findDemoById(body.discussionId);
+    if (!discussion) throw new HttpError(404, 'Discussion not found');
+    return discussion;
+  }
+
   router.use(createRateLimiter(DRAFTS_LIMIT_PER_MINUTE));
 
   router.post('/generate', createRateLimiter(GENERATE_LIMIT_PER_MINUTE), async (req, res) => {
-    const { discussionId, tone } = generateRequestSchema.parse(req.body);
+    const body = generateRequestSchema.parse(req.body);
 
-    const discussion = await discussions.findDemoById(discussionId);
-    if (!discussion) throw new HttpError(404, 'Discussion not found');
-
-    res.json({ data: await generateDraft(ai, discussion, tone), error: null });
+    res.json({ data: await generateDraft(ai, await loadSource(body), body.tone), error: null });
   });
 
   router.get('/', async (_req, res) => {
@@ -43,13 +50,15 @@ export function draftsRouter({ discussions, drafts, ai }: DraftsRouterDeps) {
   });
 
   router.post('/', async (req, res) => {
-    const newDraft = createDraftSchema.parse(req.body);
+    const body = createDraftSchema.parse(req.body);
+    assertDraftEligible(await loadSource(body));
 
-    const discussion = await discussions.findDemoById(newDraft.discussionId);
-    if (!discussion) throw new HttpError(404, 'Discussion not found');
-    assertDraftEligible(discussion);
-
-    res.status(201).json({ data: await drafts.create(newDraft), error: null });
+    const { draftText, tone, aiProvider } = body;
+    const discussionId = 'discussionId' in body ? body.discussionId : null;
+    res.status(201).json({
+      data: await drafts.create({ discussionId, draftText, tone, aiProvider }),
+      error: null,
+    });
   });
 
   router.patch('/:id', async (req, res) => {

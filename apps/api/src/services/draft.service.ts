@@ -2,6 +2,9 @@ import { HttpError } from '../middleware/errors.js';
 import { generateTemplateDraft } from '../providers/ai/template.provider.js';
 import type { Tone } from '../schemas/draft.schema.js';
 import type { Discussion } from '../types/discussion.js';
+
+/** Just what drafting needs. A live post has text and no tags, and is never stored. */
+export type DraftSource = Pick<Discussion, 'content' | 'tags'>;
 import type { AiProvider, DraftSuggestion } from '../types/draft.js';
 import { checkDraftEligibility } from './sensitivity.js';
 
@@ -9,7 +12,7 @@ const PROVIDER_UNAVAILABLE_WARNING =
   'The AI provider was unavailable, so this is a template draft.';
 
 /** Shared by generating and saving, so the safety gate cannot be skipped by calling the save route directly. */
-export function assertDraftEligible(discussion: Discussion): void {
+export function assertDraftEligible(discussion: DraftSource): void {
   const eligibility = checkDraftEligibility(discussion.content);
   if (!eligibility.eligible) {
     throw new HttpError(
@@ -20,7 +23,7 @@ export function assertDraftEligible(discussion: Discussion): void {
 }
 
 function templateSuggestion(
-  discussion: Discussion,
+  discussion: DraftSource,
   tone: Tone,
   warning: string | null,
 ): DraftSuggestion {
@@ -35,7 +38,7 @@ function templateSuggestion(
  */
 export async function generateDraft(
   ai: AiProvider | null,
-  discussion: Discussion,
+  discussion: DraftSource,
   tone: Tone,
 ): Promise<DraftSuggestion> {
   assertDraftEligible(discussion);

@@ -27,4 +27,13 @@ describe('loadEnv', () => {
       /super-secret-value/,
     );
   });
+
+  it('needs the Bluesky identifier and app password together', () => {
+    expect(() => loadEnv({ ...valid, BLUESKY_IDENTIFIER: 'me.bsky.social' })).toThrow(
+      /BLUESKY_APP_PASSWORD/,
+    );
+    expect(
+      loadEnv({ ...valid, BLUESKY_IDENTIFIER: '', BLUESKY_APP_PASSWORD: '' }).BLUESKY_IDENTIFIER,
+    ).toBeUndefined();
+  });
 });

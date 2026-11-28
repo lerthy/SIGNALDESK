@@ -23,6 +23,7 @@ const second: Draft = {
   tone: 'professional',
   status: 'reviewed',
   aiProvider: 'template',
+  discussionId: null,
   discussion: null,
 };
 
@@ -62,7 +63,9 @@ describe('DraftLibrary', () => {
 
     const two = card('Second draft text');
     expect(two.getByText('Template draft, not AI-generated')).toBeInTheDocument();
-    expect(two.getByText(/source discussion is no longer available/)).toBeInTheDocument();
+    expect(
+      two.getByText(/reply to a live post\. the post itself is never stored/i),
+    ).toBeInTheDocument();
   });
 
   it('says that reviewed never means sent', async () => {
