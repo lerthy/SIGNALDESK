@@ -28,14 +28,16 @@ Create a **Web Service** from the GitHub repo.
 
 Environment variables (set in the Render dashboard, never in git):
 
-| Variable              | Value                                                 |
-| --------------------- | ----------------------------------------------------- |
-| `SUPABASE_URL`        | the project URL                                       |
-| `SUPABASE_SECRET_KEY` | the secret key (not the publishable key)              |
-| `GROQ_API_KEY`        | optional; empty means template fallback               |
-| `GROQ_MODEL`          | required if the key is set, e.g. `openai/gpt-oss-20b` |
-| `FRONTEND_ORIGIN`     | the Netlify URL, no trailing slash                    |
-| `NODE_ENV`            | `production`                                          |
+| Variable               | Value                                                       |
+| ---------------------- | ----------------------------------------------------------- |
+| `SUPABASE_URL`         | the project URL                                             |
+| `SUPABASE_SECRET_KEY`  | the secret key (not the publishable key)                    |
+| `GROQ_API_KEY`         | optional; empty means template fallback                     |
+| `GROQ_MODEL`           | required if the key is set, e.g. `openai/gpt-oss-20b`       |
+| `FRONTEND_ORIGIN`      | the Netlify URL, no trailing slash                          |
+| `BLUESKY_IDENTIFIER`   | optional: the Bluesky handle, e.g. `you.bsky.social`        |
+| `BLUESKY_APP_PASSWORD` | optional: an app password, set together with the identifier |
+| `NODE_ENV`             | `production`                                                |
 
 Render sets `PORT` itself. Confirm `server.ts` listens on `process.env.PORT` and on `0.0.0.0` before the first deploy.
 

@@ -20,16 +20,16 @@ Search public-style discussions, see **why** each one matched, generate a reply 
 
 ## Responsible by design
 
-| Rule                       | How it is enforced                                                                            |
-| -------------------------- | --------------------------------------------------------------------------------------------- |
-| No automatic sending       | No send route exists. Drafts are text in a database.                                          |
-| No profiling or lead score | Results are matched on topic keywords only, newest first. No author data is stored.           |
-| Sensitive topics blocked   | One shared check on both the generate and save routes.                                        |
-| No live posts stored       | Only synthetic demo discussions are in the database.                                          |
-| Demo is never "live"       | Demo data is labelled in the UI and by `isSynthetic` in the API.                              |
-| Secrets stay server-side   | The Supabase secret key and Groq key exist only on the API host. The browser never sees them. |
+| Rule                       | How it is enforced                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| No automatic sending       | No send route exists. Drafts are text in a database.                                                    |
+| No profiling or lead score | Results are matched on topic keywords only, newest first. No author data is stored.                     |
+| Sensitive topics blocked   | One shared check on both the generate and save routes.                                                  |
+| No live posts stored       | Only synthetic demo discussions are in the database. Live Bluesky posts live in memory for one request. |
+| Demo is never "live"       | Demo data is labelled in the UI and by `isSynthetic` in the API.                                        |
+| Secrets stay server-side   | The Supabase secret key and Groq key exist only on the API host. The browser never sees them.           |
 
-**Bluesky** search is not available: its public search endpoint rejects unauthenticated requests (HTTP 403). The API answers `503` for `source=bluesky`. See [docs/decisions.md](docs/decisions.md).
+**Bluesky** search is optional. Its public endpoint rejects anonymous requests (HTTP 403), so the API logs in with an app password kept only on the server (`BLUESKY_IDENTIFIER`, `BLUESKY_APP_PASSWORD`). Without them the API answers `503` for `source=bluesky` and the app runs on demo data. Live posts are shown but never stored. See [docs/decisions.md](docs/decisions.md).
 
 ## Stack
 

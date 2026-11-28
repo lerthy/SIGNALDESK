@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CopyButton } from '../../components/CopyButton';
 import { generateDraft, saveDraft, updateDraft, userMessage } from '../../lib/api';
-import type { DraftSuggestion, Tone } from '../../types/draft';
+import type { DraftSuggestion, DraftTarget, Tone } from '../../types/draft';
 import { MAX_DRAFT_LENGTH, PROVIDER_LABELS, TONE_LABELS } from './labels';
 
 // The tone is remembered from when the text was generated, not from the selector's current value.
@@ -12,7 +12,7 @@ interface Generated {
 
 type SaveState = { status: 'idle' | 'saving' | 'saved' } | { status: 'error'; message: string };
 
-export function DraftEditor({ discussionId }: { discussionId: string }) {
+export function DraftEditor({ target }: { target: DraftTarget }) {
   const [tone, setTone] = useState<Tone>('friendly');
   const [generated, setGenerated] = useState<Generated | null>(null);
   const [loading, setLoading] = useState(false);
@@ -26,7 +26,7 @@ export function DraftEditor({ discussionId }: { discussionId: string }) {
     setLoading(true);
     setGenerateError(null);
     try {
-      const suggestion = await generateDraft(discussionId, tone);
+      const suggestion = await generateDraft(target, tone);
       setText(suggestion.suggestedReply);
       // New text means a new draft: the saved one keeps the tone and provider it was created with.
       setSavedId(null);
@@ -46,8 +46,7 @@ export function DraftEditor({ discussionId }: { discussionId: string }) {
       if (savedId) {
         await updateDraft(savedId, { draftText: text });
       } else {
-        const draft = await saveDraft({
-          discussionId,
+        const draft = await saveDraft(target, {
           draftText: text,
           tone: generated.tone,
           aiProvider: generated.suggestion.aiProvider,

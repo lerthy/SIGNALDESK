@@ -12,7 +12,9 @@ Each entry: what was chosen, what was rejected, and the cost.
 
 **Synthetic demo data only; live posts are never stored.** Avoids storing other people's words. Demo data is labelled in the UI. _Cost:_ the demo cannot show real conversations.
 
-**Bluesky is not offered.** `searchPosts` on `public.api.bsky.app` returned 403 for unauthenticated calls, so there is no honest unauthenticated path. The API returns 503 for `source=bluesky` and the UI says so. Using an app password held only on Render would work, but adds a credential to protect and was left out of scope. _Revisit:_ if added, re-check post text at read time and never store it.
+**Bluesky search uses a login, and live posts are never stored.** `searchPosts` on `public.api.bsky.app` returned 403 for unauthenticated calls, so the API logs in with an **app password** (revocable, not the account password) kept only in Render's environment. Without it, `source=bluesky` returns 503 and the app runs on demo data. The provider keeps only text, date, hashtags and a public link: author names and avatars are dropped, because SignalDesk looks at topics, never people. Results go through the same keyword matching and sensitivity labels as demo data.
+
+Because live posts are not stored, generate and save take the post **text** from the browser instead of an id. The server runs the safety gate on that text both times, and the text is never saved; the draft is stored with no discussion. _Cost:_ the server cannot prove the text is the real post, but the output is only a draft a human reads, and a caller can only weaken the gate for themselves. _Other cost:_ one shared Bluesky account and a session cached in memory (`shortcut:` comment), fine for one Render instance.
 
 ## Stack
 

@@ -1,5 +1,13 @@
 import type { Discussion, SourceMode } from '../types/discussion';
-import type { AiProvider, Draft, DraftStatus, DraftSuggestion, Stats, Tone } from '../types/draft';
+import type {
+  AiProvider,
+  Draft,
+  DraftStatus,
+  DraftSuggestion,
+  DraftTarget,
+  Stats,
+  Tone,
+} from '../types/draft';
 
 // Empty in tests; set to the Render URL in production (see .env.example).
 const baseUrl = import.meta.env.VITE_API_BASE_URL ?? '';
@@ -54,20 +62,18 @@ export function searchDiscussions(query: string, source: SourceMode, signal: Abo
   return request<Discussion[]>(`/api/discussions?${params}`, { signal });
 }
 
-export function generateDraft(discussionId: string, tone: Tone) {
+export function generateDraft(target: DraftTarget, tone: Tone) {
   return request<DraftSuggestion>('/api/drafts/generate', {
     method: 'POST',
-    body: { discussionId, tone },
+    body: { ...target, tone },
   });
 }
 
-export function saveDraft(draft: {
-  discussionId: string;
-  draftText: string;
-  tone: Tone;
-  aiProvider: AiProvider;
-}) {
-  return request<Draft>('/api/drafts', { method: 'POST', body: draft });
+export function saveDraft(
+  target: DraftTarget,
+  draft: { draftText: string; tone: Tone; aiProvider: AiProvider },
+) {
+  return request<Draft>('/api/drafts', { method: 'POST', body: { ...target, ...draft } });
 }
 
 export function listDrafts(signal?: AbortSignal) {

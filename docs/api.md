@@ -27,7 +27,7 @@ There is **no endpoint that sends or posts anything**.
 | Param    | Rules                                                                                                         |
 | -------- | ------------------------------------------------------------------------------------------------------------- |
 | `query`  | Required, 2–100 characters. Terms split on spaces or commas; a leading `#` is ignored. Every term must match. |
-| `source` | `demo` (default) or `bluesky`. Bluesky returns 503.                                                           |
+| `source` | `demo` (default) or `bluesky`. Bluesky returns 503 when no login is configured and 502 if Bluesky fails.      |
 
 `200` → array, newest first:
 
@@ -50,6 +50,8 @@ There is **no endpoint that sends or posts anything**.
 
 Body: `{ "discussionId": "<uuid>", "tone": "friendly" | "professional" | "empathetic" }`
 
+For a **live post** (never stored) send `{ "content": "<post text>", "tone": "…" }` instead of `discussionId`.
+
 `200` → `{ "suggestedReply": "…", "approach": "…", "aiProvider": "groq" | "template", "safetyWarning": string | null }`
 
 `404` unknown discussion. `422` sensitive discussion. Nothing is stored by this call.
@@ -61,6 +63,8 @@ Body: `{ "discussionId": "<uuid>", "tone": "friendly" | "professional" | "empath
 ## `POST /api/drafts`
 
 Body: `{ "discussionId": "<uuid>", "draftText": "1–2000 chars", "tone": "…", "aiProvider": "groq" | "template" }`
+
+For a live post send `content` (the post text) instead of `discussionId`. The text is used only to run the safety check again and is never saved; the draft is stored with `discussionId: null`.
 
 `201` → the saved draft (status `draft`). `404` unknown discussion. `422` sensitive discussion (checked again here).
 

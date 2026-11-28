@@ -73,7 +73,11 @@ export function DraftCard({ draft, onChange, onDelete }: DraftCardProps) {
           {draft.discussion.source}: {draft.discussion.content}
         </p>
       ) : (
-        <p className="mt-3 text-sm text-muted">The source discussion is no longer available.</p>
+        <p className="mt-3 text-sm text-muted">
+          {draft.discussionId === null
+            ? 'Reply to a live post. The post itself is never stored.'
+            : 'The source discussion is no longer available.'}
+        </p>
       )}
 
       {editing ? (

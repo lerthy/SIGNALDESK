@@ -28,3 +28,6 @@ export interface Stats {
   drafts: Record<DraftStatus, number>;
   aiProvider: AiProvider;
 }
+
+/** A demo discussion is sent by id. A live post is never stored, so its text is sent instead. */
+export type DraftTarget = { discussionId: string } | { content: string };

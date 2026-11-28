@@ -1,5 +1,5 @@
 import type { Tone } from '../../schemas/draft.schema.js';
-import type { Discussion } from '../../types/discussion.js';
+import type { DraftSource } from '../../services/draft.service.js';
 import type { ModelDraft } from '../../schemas/draft.schema.js';
 
 const TEMPLATES: Record<Tone, (topic: string) => string> = {
@@ -12,7 +12,7 @@ const TEMPLATES: Record<Tone, (topic: string) => string> = {
 };
 
 /** Deterministic fallback used when no AI key is configured or the AI provider fails. */
-export function generateTemplateDraft(discussion: Discussion, tone: Tone): ModelDraft {
+export function generateTemplateDraft(discussion: DraftSource, tone: Tone): ModelDraft {
   const topics = discussion.tags.filter((tag) => tag !== 'education').slice(0, 2);
   const topic = topics.length > 0 ? topics.join(' and ') : 'insurance';
 
