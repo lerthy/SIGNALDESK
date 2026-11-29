@@ -1,6 +1,6 @@
 # Deployment
 
-Status: **not deployed yet.** This is the plan. Fill in the URLs and tick each check only after you have run it.
+Status: **deployed.** Web: https://signaldeskdemo.netlify.app. API: https://signaldesk-api-fxco.onrender.com. A check is ticked only after it was run; unticked ones are still open.
 
 ```
 Netlify (web)  ──►  Render (api)  ──►  Supabase (db)
@@ -62,23 +62,41 @@ After both exist, set `FRONTEND_ORIGIN` on Render to the exact Netlify origin an
 
 Tick only what you ran:
 
-- [ ] `GET <render>/api/health` returns `{"data":{"status":"ok"},"error":null}`
-- [ ] `GET <render>/api/stats` shows `discussions: 18`
+- [x] `GET <render>/api/health` returns `{"data":{"status":"ok"},"error":null}`
+- [x] `GET <render>/api/stats` shows `discussions: 18`
 - [ ] The Netlify site loads and search for `term life` returns results
 - [ ] A sensitive discussion shows as blocked
 - [ ] Generate returns a reply, and `aiProvider` is `groq` (or `template` with no key)
 - [ ] Save, mark reviewed, edit (status returns to draft), delete
 - [ ] The browser console has no CORS errors
-- [ ] The Postman collection passes against the Render URL: `npx newman run docs/postman/SignalDesk.postman_collection.json --env-var baseUrl=<render>`
-- [ ] No key or secret appears in the page source or the network responses
+- [x] The Postman collection passes against the Render URL: `npx newman run docs/postman/SignalDesk.postman_collection.json --env-var baseUrl=<render>`
+- [x] No key or secret appears in the page source or the network responses
+
+## Keeping the free API awake
+
+**Problem.** Render's free plan stops a service after about 15 minutes without traffic. The next request then waits 50 seconds or more while it restarts. A reviewer opening the app after a quiet hour would see a spinner or a "could not reach the API" error and could think the project is broken.
+
+**Fix.** An UptimeRobot HTTP(s) monitor requests `https://signaldesk-api-fxco.onrender.com/api/health` every 5 minutes. That counts as traffic, so the service stays warm. It also emails if the health check fails, so an outage is noticed before a user does.
+
+**Why this endpoint.** `/api/health` touches no database and no AI call, so a ping costs nothing and uses no Groq quota. It is far below the rate limit of 120 requests per minute.
+
+**Trade-offs.**
+
+- It is a workaround for a free plan, not a real fix. A paid instance (no sleep) is the proper answer for production.
+- The free plan has a monthly instance-hour allowance. One always-on service should fit, but check the Render dashboard, because limits can change.
+- A restart or redeploy still causes one slow first request.
+- `/api/health` only proves the process is up. It does not prove Supabase or Groq are reachable. A deeper health check would be the next step.
+
+**Check.** The monitor shows "Up" in UptimeRobot, and Render's service logs show a request to `/api/health` every few minutes.
 
 ## Troubleshooting
 
-| Symptom                               | Likely cause                                                                             |
-| ------------------------------------- | ---------------------------------------------------------------------------------------- |
-| CORS error in the browser             | `FRONTEND_ORIGIN` differs from the Netlify origin (check `https`, no trailing slash)     |
-| Every request is 429 from one client  | `trust proxy` missing; it is set to 1 in `app.ts`                                        |
-| Page loads but requests hit localhost | `VITE_API_BASE_URL` was not set at build time; set it and rebuild                        |
-| API fails to boot                     | A required env var is missing; the Zod env check names it in the log                     |
-| `aiProvider` is always `template`     | `GROQ_API_KEY` or `GROQ_MODEL` unset, or Groq failed                                     |
-| Netlify page 404 on refresh           | The app has no client-side routes, so this should not occur; check the publish directory |
+| Symptom                               | Likely cause                                                                                |
+| ------------------------------------- | ------------------------------------------------------------------------------------------- |
+| CORS error in the browser             | `FRONTEND_ORIGIN` differs from the Netlify origin (check `https`, no trailing slash)        |
+| Every request is 429 from one client  | `trust proxy` missing; it is set to 1 in `app.ts`                                           |
+| Page loads but requests hit localhost | `VITE_API_BASE_URL` was not set at build time; set it and rebuild                           |
+| API fails to boot                     | A required env var is missing; the Zod env check names it in the log                        |
+| `aiProvider` is always `template`     | `GROQ_API_KEY` or `GROQ_MODEL` unset, or Groq failed                                        |
+| First request takes ~50 s             | The free instance was asleep: see [Keeping the free API awake](#keeping-the-free-api-awake) |
+| Netlify page 404 on refresh           | The app has no client-side routes, so this should not occur; check the publish directory    |

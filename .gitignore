@@ -7,3 +7,9 @@ dist
 .DS_Store
 .netlify
 coverage
+
+# Demo-video work and the skills used to make it: local only, never pushed
+video/
+.agents/
+.claude/skills/ffmpeg-skill/
+.claude/skills/design-motion-principles/
