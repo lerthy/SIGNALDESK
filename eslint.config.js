@@ -10,6 +10,7 @@ export default tseslint.config(
       'video/production',
       'video/v2/production',
       'video/v4/production',
+      'docs/diagrams',
     ],
   },
   js.configs.recommended,

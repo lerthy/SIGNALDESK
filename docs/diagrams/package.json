@@ -1,0 +1,13 @@
+{
+  "name": "signaldesk-diagrams",
+  "private": true,
+  "type": "module",
+  "description": "Builds the hand-drawn architecture, flow chart and sequence diagrams (rough.js + headless Chrome)",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.60.0",
+    "roughjs": "^4.6.6"
+  }
+}
