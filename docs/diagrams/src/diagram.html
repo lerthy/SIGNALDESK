@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../fonts/fonts.css" />
+    <style>
+      body {
+        margin: 0;
+        background: #fff;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+    <script src="../node_modules/roughjs/bundled/rough.js"></script>
+    <script src="lib.js"></script>
+    <script src="architecture.js"></script>
+    <script src="flow.js"></script>
+    <script src="sequence.js"></script>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script>
+      window.draw = async (name) => {
+        await ready();
+        await { architecture: drawArchitecture, flow: drawFlow, sequence: drawSequence }[name]();
+      };
+    </script>
+  </body>
+</html>
