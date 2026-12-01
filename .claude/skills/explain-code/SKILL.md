@@ -1,11 +1,11 @@
 ---
 name: explain-code
-description: Explain a file, function or feature of SignalDesk to a DevOps engineer who is new to React and Express. Use when the user asks "explain this", "how does this work", "walk me through", or "what happens when I click X".
+description: Explain a file, function or feature of SignalDesk clearly, using familiar infrastructure analogies. Use when the user asks "explain this", "how does this work", "walk me through", or "what happens when I click X".
 ---
 
 # Explain code
 
-The reader knows servers, networks, CI and Postgres well. They are new to React and Express. Use those strengths: compare to things they already know (a reverse proxy, a pipeline, a config file) instead of to other frameworks.
+The reader knows servers, networks, CI and Postgres well. Use those strengths: compare to things they already know (a reverse proxy, a pipeline, a config file) instead of to other frameworks.
 
 ## How to answer
 

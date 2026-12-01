@@ -44,7 +44,7 @@ CI (`.github/workflows/ci.yml`) runs lint, Prettier, tests, build and `npm audit
 - **Small milestones.** One feature per branch (`feat/*`), PR into `dev`, `dev` → `main` for releases, merge commits (no squash).
 - **The user runs git.** Never commit or push. Give the commands and wait. Commit messages end with the Co-Authored-By line.
 - **Never claim something works without running it.** Say what you ran and what you did not.
-- **Teach as you build.** The owner is a DevOps engineer, new to React and Express. Explain the request lifecycle (browser → route → service → repository → database and back) when you add something.
+- **Teach as you build.** Explain the request lifecycle (browser → route → service → repository → database and back) when you add something.
 - **Keep it small.** The smallest complete change. No speculative options. Mark deliberate limits with a `shortcut:` comment that names the limit and when to upgrade.
 - **Tests for risky logic** (validation, the sensitivity gate, writes). Prove a new test bites by breaking the code once and watching it fail.
 - Names say what a thing is. Comments explain why, not what. No dead code.

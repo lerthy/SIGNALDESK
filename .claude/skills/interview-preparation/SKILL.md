@@ -5,7 +5,7 @@ description: Prepare the owner to present and defend SignalDesk in a Full-Stack 
 
 # Interview preparation
 
-The owner is a DevOps engineer presenting a full-stack take-home. Interviewers will test whether they understand every line, not only whether it runs. Be honest about gaps: it is better to name a limit than to bluff.
+The owner is presenting a full-stack project. Interviewers will test whether they understand every line, not only whether it runs. Be honest about gaps: it is better to name a limit than to bluff.
 
 ## Sources (read, do not guess)
 
@@ -21,6 +21,6 @@ The owner is a DevOps engineer presenting a full-stack take-home. Interviewers w
 
 ## Rules
 
-- Answers use the owner's own words and their DevOps strengths (CI, deploys, env vars, security) as the bridge to React and Express.
+- Answers use the owner's own words and lean on CI, deploys, env vars and security.
 - Never invent results: if a number or a test outcome is cited, run it first.
 - Keep the ethical stance explicit: no auto-send, a human reviews, sensitive topics blocked, no profiling.
