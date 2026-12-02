@@ -28,11 +28,11 @@ Because live posts are not stored, generate and save take the post **text** from
 
 **Supabase accessed only through the backend.** The secret key lives on Render. RLS is enabled with no policies and `anon`/`authenticated` are revoked, so a leaked public key reads nothing. _Rejected:_ calling Supabase from the browser with policies, which moves security into SQL that is harder to test.
 
-**Migrations applied by hand in the SQL editor.** Fast for a take-home. The files in `supabase/migrations` stay the record. _Cost:_ no automated migration step in CI.
+**Migrations applied by hand in the SQL editor.** Fast to set up. The files in `supabase/migrations` stay the record. _Cost:_ no automated migration step in CI.
 
 ## AI
 
-**Groq instead of OpenAI.** Changed mid-project by the owner. Groq's `openai/gpt-oss-20b` supports strict `json_schema` output and answered in about a second in a live check. The model is an environment variable (`GROQ_MODEL`), so it can change without code.
+**Groq instead of OpenAI.** Groq's `openai/gpt-oss-20b` supports strict `json_schema` output and answered in about a second in a live check. The model is an environment variable (`GROQ_MODEL`), so it can change without code.
 
 **Template fallback.** With no key, or on any Groq error, timeout (15 s, no retries) or invalid output, a deterministic template reply is returned and labelled `template`. The app always works, and the UI never pretends a template was AI.
 
@@ -52,7 +52,7 @@ Because live posts are not stored, generate and save take the post **text** from
 
 ## Workflow
 
-**Feature branches → `dev` → `main`, merge commits.** CI (lint, Prettier, tests, build, `npm audit`) must pass before a merge. The owner runs git; the AI assistant never commits.
+**Feature branches → `dev` → `main`, merge commits.** CI (lint, Prettier, tests, build, `npm audit`) must pass before a merge. I run git; the AI assistant never commits.
 
 **UptimeRobot pings `/api/health` every 5 minutes.** Render's free plan sleeps the API after about 15 idle minutes, and the 50 s cold start made the app look broken to a first-time visitor. A free external monitor keeps it warm and emails on failure. _Rejected:_ a paid instance (cost for a demo) and a self-hosted Uptime Kuma (one more thing to run and keep alive). _Cost:_ a workaround, and a shallow check that does not test the database. Details in [deployment.md](deployment.md#keeping-the-free-api-awake).
 

@@ -75,7 +75,8 @@ A Postman collection for the API is in [docs/postman](docs/postman).
 
 ## Documentation
 
-- [Architecture](docs/architecture.md): layers and the request lifecycle
+- [Code guide](docs/code-guide.md): the whole codebase explained, with a README in every code folder
+- [Architecture](docs/architecture.md): the system diagram, flow chart, sequence diagram, layers and the request lifecycle
 - [API reference](docs/api.md)
 - [Decisions](docs/decisions.md): what was chosen, what was rejected, and why
 - [Deployment](docs/deployment.md)
