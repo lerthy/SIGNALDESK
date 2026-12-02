@@ -1,6 +1,6 @@
 # SignalDesk code guide
 
-Read this to understand the whole codebase in one sitting. It is written for a DevOps engineer who knows servers, pipelines and HTTP, and is newer to React and Express. Every directory under `apps/` and `supabase/` also has its own `README.md` with the details for that folder.
+Read this to understand the whole codebase in one sitting. Every directory under `apps/` and `supabase/` also has its own `README.md` with the details for that folder.
 
 Related docs: [architecture.md](architecture.md) (diagrams), [api.md](api.md) (endpoints), [decisions.md](decisions.md) (why), [deployment.md](deployment.md) (hosting).
 
@@ -74,7 +74,7 @@ Layers call downward only: **routes → services → repositories → database**
 - `server.ts` passes the real ones (Supabase, Groq, Bluesky).
 - Tests pass fakes from `testing/fakes.ts`, so a route test runs in milliseconds with no network.
 
-If you know Terraform modules or Helm values, it is the same instinct: the thing is configured from outside.
+The dependency is configured from outside, like a value passed into a Terraform module.
 
 ### 4.2 Startup (`server.ts`)
 
@@ -191,7 +191,7 @@ Two tables in `supabase/migrations/`:
 
 Security model: **row-level security is on with no policies, and `anon` and `authenticated` roles are revoked.** Only the Express backend, using the secret key, can read or write. The seed file has 18 fictional discussions; the last four are sensitive on purpose to demonstrate the gate.
 
-Notes you may be asked about:
+Notes:
 
 - The second migration changed the `ai_provider` check from `openai` to `groq` when the provider changed. The table was empty, so no data rewrite was needed.
 - `drafts.source_url` exists from the first migration but no code uses it, because live posts are never stored.
